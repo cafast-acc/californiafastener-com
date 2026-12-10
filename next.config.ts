@@ -67,6 +67,11 @@ const nextConfig: NextConfig = {
       { source: "/products/stud-bolts-threaded-rod", destination: "/stud-bolts-threaded-rod", permanent: true },
       { source: "/products/ubolts", destination: "/u-bolts", permanent: true },
       { source: "/products/silicon-bronze", destination: "/silicon-bronze", permanent: true },
+      // Found later in Search Console as live 404s Google still crawls.
+      { source: "/custom-products", destination: "/products", permanent: true },
+      { source: "/products/nuts", destination: "/industrial-fasteners", permanent: true },
+      { source: "/products/custom-fasteners", destination: "/cnc-machining", permanent: true },
+      { source: "/products/cnc-machining", destination: "/cnc-machining", permanent: true },
 
       // ── Industries: slug shortened (fasteners-for-X → X) ──
       { source: "/industries/fasteners-for-oil-gas", destination: "/industries/oil-gas", permanent: true },
@@ -83,6 +88,8 @@ const nextConfig: NextConfig = {
       { source: "/thank-you-material-selection-guide", destination: "/spec-library", permanent: true },
       { source: "/product-catalog", destination: "/catalog", permanent: true },
       { source: "/product-catalog/thank-you", destination: "/catalog", permanent: true },
+      // Old Squarespace-hosted catalog PDF (Search Console 404).
+      { source: "/s/CAFAST-FIG137-R1.pdf", destination: "/catalog", permanent: true },
 
       // ── Spec detail pages → /spec-library (slug normalized) ──
       { source: "/specifications/astma193", destination: "/spec-library/astm-a193", permanent: true },
@@ -131,6 +138,9 @@ const nextConfig: NextConfig = {
       { source: "/blog/aerospace-vs-commercial-fasteners", destination: "/industries/aerospace", permanent: true },
       { source: "/blog/from-engines-to-airframes-aerospace-fasteners-explained", destination: "/industries/aerospace", permanent: true },
       { source: "/blog/how-aerospace-fasteners-resist-fatigue-vibration", destination: "/industries/aerospace", permanent: true },
+      // Old post URL with an auto-generated slug (Search Console 404); no
+      // identifiable successor post, so send it to the blog index.
+      { source: "/blog/tlmdtgthiz6l7p30otc7s5dm02khh9", destination: "/blog", permanent: true },
 
       // ── Old blog category archives → blog index ───────
       { source: "/blog/category/:slug*", destination: "/blog", permanent: true },
