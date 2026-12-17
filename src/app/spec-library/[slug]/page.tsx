@@ -9,7 +9,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { LIB_SECTIONS, LIB_SPECS, type SectionId } from "@/lib/specLibrary/data";
 import { getSpecBySlug, parseSpec } from "@/lib/specLibrary/markdown";
 import { SpecToc } from "@/components/spec-detail/SpecToc";
-import { SEO_TITLES } from "@/lib/seoTitles";
+import { SEO_DESCRIPTIONS, SEO_TITLES } from "@/lib/seo";
 
 const SECTION_TITLES: Record<SectionId, string> = LIB_SECTIONS.reduce(
   (acc, s) => {
@@ -55,7 +55,7 @@ export async function generateMetadata({
   const seoTitle = SEO_TITLES[`/spec-library/${slug}`];
   return {
     title: seoTitle ? { absolute: seoTitle } : (parsed?.h1 ?? spec.code),
-    description: spec.note,
+    description: SEO_DESCRIPTIONS[`/spec-library/${slug}`] ?? spec.note,
   };
 }
 

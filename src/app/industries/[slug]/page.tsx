@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import "@/styles/cf-industry.css";
@@ -28,7 +29,9 @@ export async function generateMetadata({
   if (!ind) return { title: "Industry not found" };
   return {
     title: ind.metaTitle,
-    description: `${ind.navLabel} fasteners from California Fastener — industrial, structural, and custom fastener solutions engineered for the ${ind.navLabel.toLowerCase()} industry.`,
+    description:
+      SEO_DESCRIPTIONS[`/industries/${slug}`] ??
+      `${ind.navLabel} fasteners from California Fastener — industrial, structural, and custom fastener solutions engineered for the ${ind.navLabel.toLowerCase()} industry.`,
   };
 }
 

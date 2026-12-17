@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import "@/styles/cf-anchor-bolts.css";
@@ -7,8 +8,7 @@ import { CfFooter } from "@/components/CfFooter";
 
 export const metadata: Metadata = {
   title: { absolute: "Anchor Bolts — J, L, Swedge & Custom · California Fastener" },
-  description:
-    "F1554 Gr 36/55/105, A193 B7/B8/B8M, F593. Headed, bent, rod assemblies, post-install. Custom cut, bent, and assembled with template plates — stocked and shipped.",
+  description: SEO_DESCRIPTIONS["/anchor-bolts"],
 };
 
 export default function AnchorBoltsPage() {

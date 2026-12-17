@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import "@/styles/cf-cnc.css";
 import { CfNav } from "@/components/CfNav";
@@ -7,8 +8,7 @@ import { CncQuoteForm } from "@/components/CncQuoteForm";
 
 export const metadata: Metadata = {
   title: "Custom CNC Machining — 24-Hour Quote",
-  description:
-    "Custom CNC machining for fasteners and components. Tight tolerances to ±0.0005″, 5-axis turning and milling, full in-house inspection. Upload your drawing for a 24-hour quote.",
+  description: SEO_DESCRIPTIONS["/cnc-machining"],
 };
 
 export default function CncMachiningPage() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import "@/styles/cf-product-page.css";
@@ -10,8 +11,7 @@ import { INDUSTRIES } from "@/lib/industries/data";
 
 export const metadata: Metadata = {
   title: "Stainless Steel — 304, 316, 17-4 PH",
-  description:
-    "Stainless steel bolts, nuts, studs, and washers — A2 / A4, 304, 316, duplex 2205 / 2507, 17-4 PH. A193 B8 / B8M, F593, F594. Passivated, pickled, or electropolished. Full MTRs.",
+  description: SEO_DESCRIPTIONS["/stainless-steel-fasteners"],
 };
 
 export default function StainlessSteelFastenersPage() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import "@/styles/cf-hollo-bolt.css";
@@ -10,8 +11,7 @@ import { HolloBoltSelectorTrigger } from "@/components/HolloBoltSelectorModal";
 
 export const metadata: Metadata = {
   title: { absolute: "Hollo-Bolt — Hollow Section Anchors · California Fastener" },
-  description:
-    "The Lindapter Hollo-Bolt is a high-strength expansion bolt for fixing to structural steel sections and hollow sections from one side. Hex, countersunk, and flush-fit heads. Stocked and shipped nationwide.",
+  description: SEO_DESCRIPTIONS["/hollo-bolt"],
 };
 
 export default function HolloBoltPage() {

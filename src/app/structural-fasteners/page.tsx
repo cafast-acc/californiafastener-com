@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import "@/styles/cf-product-page.css";
@@ -9,8 +10,7 @@ import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 
 export const metadata: Metadata = {
   title: "Structural Fasteners — A325, A490 TC",
-  description:
-    "F3125 (A325 / A490 / F1852 / F2280), F1554 anchor rod, A563 heavy hex nuts, F436 hardened washers, F959 DTIs. RCSC-tested assemblies, full traceability, Buy America documentation.",
+  description: SEO_DESCRIPTIONS["/structural-fasteners"],
 };
 
 export default function StructuralFastenersPage() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import "@/styles/cf-bolt-weight-calculator.css";
 import { CfNav } from "@/components/CfNav";
 import { CfFooter } from "@/components/CfFooter";
@@ -6,8 +7,7 @@ import { BoltWeightCalculator } from "@/components/BoltWeightCalculator";
 
 export const metadata: Metadata = {
   title: "Bolt Weight Calculator",
-  description:
-    "Estimate fastener weight by type, size, material, and quantity. Hex bolts, heavy hex, socket head cap screws, threaded rod, nuts, and washers — imperial or metric — for shipping and quoting.",
+  description: SEO_DESCRIPTIONS["/bolt-weight-calculator"],
 };
 
 export default function BoltWeightCalculatorPage() {

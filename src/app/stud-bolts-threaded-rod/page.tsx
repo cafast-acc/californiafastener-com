@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import "@/styles/cf-product-page.css";
@@ -9,8 +10,7 @@ import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 
 export const metadata: Metadata = {
   title: { absolute: "Stud Bolts — B7, B8, B16 & All-Thread Rod · CA Fastener" },
-  description:
-    "Stud bolts and threaded rod cut to length — A193 B7 / B8 / B8M / B16, A320 L7, A36, F1554, B7 acme. Plain, PTFE / Xylan, hot-dip galvanized, cad. Same-day shipping; full MTRs and PMI on request.",
+  description: SEO_DESCRIPTIONS["/stud-bolts-threaded-rod"],
 };
 
 export default function StudBoltsThreadedRodPage() {

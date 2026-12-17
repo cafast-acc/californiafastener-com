@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import "@/styles/cf-homepage.css";
@@ -8,6 +9,7 @@ import { HolloBoltSelectorTrigger } from "@/components/HolloBoltSelectorModal";
 
 export const metadata: Metadata = {
   title: { absolute: "California Fastener — Anchor Bolts, Stud Bolts & Structural" },
+  description: SEO_DESCRIPTIONS["/"],
 };
 
 export default function HomePage() {

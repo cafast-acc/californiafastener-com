@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEO_DESCRIPTIONS } from "@/lib/seo";
 import Link from "next/link";
 import "@/styles/cf-product-page.css";
 import "@/styles/cf-silicon-bronze.css";
@@ -9,8 +10,7 @@ import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Silicon Bronze — Marine & Electrical",
-  description:
-    "Silicon Bronze (C651) fasteners for marine, electrical, and architectural applications. Exceptional conductivity, saltwater corrosion resistance, plain or tinned finish. Stocked and shipped nationwide.",
+  description: SEO_DESCRIPTIONS["/silicon-bronze"],
 };
 
 export default function SiliconBronzePage() {
