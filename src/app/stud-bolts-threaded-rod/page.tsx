@@ -8,7 +8,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 
 export const metadata: Metadata = {
-  title: "Stud Bolts & Threaded Rod — A193 B7",
+  title: { absolute: "Stud Bolts — B7, B8, B16 & All-Thread Rod · CA Fastener" },
   description:
     "Stud bolts and threaded rod cut to length — A193 B7 / B8 / B8M / B16, A320 L7, A36, F1554, B7 acme. Plain, PTFE / Xylan, hot-dip galvanized, cad. Same-day shipping; full MTRs and PMI on request.",
 };

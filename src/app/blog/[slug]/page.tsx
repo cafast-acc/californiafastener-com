@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { SEO_TITLES } from "@/lib/seoTitles";
 
 import { CfNav } from "@/components/CfNav";
 import { CfFooter } from "@/components/CfFooter";
@@ -35,14 +36,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!post) {
     return { title: "Article not found" };
   }
-  const title = post.seo?.title ?? post.title;
+  const seoTitle = SEO_TITLES[`/blog/${post.slug}`];
+  const title = seoTitle ?? post.seo?.title ?? post.title;
   const description = post.seo?.description ?? post.excerpt;
   const ogSource = post.seo?.ogImage?.asset ? post.seo.ogImage : post.coverImage;
   const ogUrl = ogSource?.asset
     ? urlForImage(ogSource).width(1200).height(630).url()
     : undefined;
   return {
-    title,
+    title: seoTitle ? { absolute: seoTitle } : title,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
     robots: post.seo?.noIndex ? { index: false, follow: false } : undefined,

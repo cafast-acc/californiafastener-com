@@ -6,7 +6,7 @@ import { CfNav } from "@/components/CfNav";
 import { CfFooter } from "@/components/CfFooter";
 
 export const metadata: Metadata = {
-  title: "Anchor Bolts — F1554, A193, F593",
+  title: { absolute: "Anchor Bolts — J, L, Swedge & Custom · California Fastener" },
   description:
     "F1554 Gr 36/55/105, A193 B7/B8/B8M, F593. Headed, bent, rod assemblies, post-install. Custom cut, bent, and assembled with template plates — stocked and shipped.",
 };

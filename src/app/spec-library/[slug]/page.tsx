@@ -9,6 +9,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { LIB_SECTIONS, LIB_SPECS, type SectionId } from "@/lib/specLibrary/data";
 import { getSpecBySlug, parseSpec } from "@/lib/specLibrary/markdown";
 import { SpecToc } from "@/components/spec-detail/SpecToc";
+import { SEO_TITLES } from "@/lib/seoTitles";
 
 const SECTION_TITLES: Record<SectionId, string> = LIB_SECTIONS.reduce(
   (acc, s) => {
@@ -51,8 +52,9 @@ export async function generateMetadata({
   if (!spec) return { title: "Spec not found" };
   const md = await readSpecMarkdown(slug).catch(() => null);
   const parsed = md ? parseSpec(md, slug) : null;
+  const seoTitle = SEO_TITLES[`/spec-library/${slug}`];
   return {
-    title: parsed?.h1 ?? spec.code,
+    title: seoTitle ? { absolute: seoTitle } : (parsed?.h1 ?? spec.code),
     description: spec.note,
   };
 }

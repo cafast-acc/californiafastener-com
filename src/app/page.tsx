@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import "@/styles/cf-homepage.css";
 import { CfNav } from "@/components/CfNav";
 import { CfFooter } from "@/components/CfFooter";
 import { HolloBoltSelectorTrigger } from "@/components/HolloBoltSelectorModal";
+
+export const metadata: Metadata = {
+  title: { absolute: "California Fastener — Anchor Bolts, Stud Bolts & Structural" },
+};
 
 export default function HomePage() {
   return (
