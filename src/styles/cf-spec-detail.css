@@ -152,7 +152,10 @@
     padding: 32px 0 80px;
     align-items: start;
   }
-  @media (max-width: 1024px) { .sp-body-wrap { grid-template-columns: 1fr; gap: 24px; } }
+  /* minmax(0, 1fr), not plain 1fr: a plain 1fr track can't shrink below its
+     widest child, so a wide spec table stretched the whole article past the
+     phone screen instead of scrolling inside .sp-body-table-wrap. */
+  @media (max-width: 1024px) { .sp-body-wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 
   /* TOC */
   .sp-toc {
