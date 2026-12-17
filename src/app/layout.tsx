@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   description:
     "California-based industrial fastener distributor and CNC machining shop. Heavy hex, A325, F1554 anchor bolts, A193 stud bolts, stainless, and Lindapter Hollo-Bolt — 24-hour quotes, full traceability.",
-  metadataBase: new URL("https://californiafastener.com"),
+  metadataBase: new URL("https://www.californiafastener.com"),
   // Social share defaults. Per-page `title`/`description` flow into og:/twitter:
   // titles automatically; the shared card image comes from the
   // src/app/opengraph-image.png file convention. Blog posts set their own.
