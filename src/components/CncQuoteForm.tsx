@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { sendGTMEvent } from "@next/third-parties/google";
+
+import { FormSendError } from "@/components/FormSendError";
+import { buildFallbackMailto, sendToJotform } from "@/lib/formSubmit";
 
 /**
  * Inline RFQ form for /cnc-machining. Posts to the dedicated "CNC Machining
@@ -20,12 +23,18 @@ const CNC_SUBMIT_URL = `https://submit.jotform.com/submit/${CNC_JOTFORM_ID}`;
 export function CncQuoteForm() {
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Set when the request never left the browser; holds what to pre-fill in
+  // the "Email it to us instead" fallback.
+  const [failed, setFailed] = useState<{ mailto: string; hasFiles: boolean } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submitting || sent) return;
+    await send(e.currentTarget);
+  }
 
-    const form = e.currentTarget;
+  async function send(form: HTMLFormElement | null) {
+    if (!form || submitting || sent) return;
     const get = (id: string) => {
       const el = form.querySelector(`#${id}`) as
         | HTMLInputElement
@@ -68,12 +77,31 @@ export function CncQuoteForm() {
     fd.append("website", "");
 
     setSubmitting(true);
-    try {
-      await fetch(CNC_SUBMIT_URL, { method: "POST", body: fd, mode: "no-cors" });
-    } catch (err) {
-      console.error("CNC quote submission to Jotform failed:", err);
-    }
+    setFailed(null);
+    // Opaque no-cors response: false means blocked, offline, or timed out.
+    const ok = await sendToJotform(CNC_SUBMIT_URL, fd);
     setSubmitting(false);
+    if (!ok) {
+      const fileNames = files ? Array.from(files).map((f) => f.name) : [];
+      setFailed({
+        hasFiles: fileNames.length > 0,
+        mailto: buildFallbackMailto(
+          `CNC quote request – ${company || `${first} ${last}`.trim()}`,
+          [
+            ["Name", `${first} ${last}`],
+            ["Company", company],
+            ["Email", email],
+            ["Phone", phone],
+            ["Est. quantity", qty],
+            ["Needed by", need],
+            ["Project notes", notes],
+          ],
+          fileNames.length > 0 ? `Files: ${fileNames.join(", ")} (attached separately)` : undefined,
+        ),
+      });
+      sendGTMEvent({ event: "form_send_failed", form_name: "cnc_quote" });
+      return;
+    }
     setSent(true);
     sendGTMEvent({ event: "form_submit", form_name: "cnc_quote" });
   }
@@ -85,7 +113,7 @@ export function CncQuoteForm() {
       </h2>
       <div className="cnc-form-lede">Engineer-reviewed · Free · No obligation</div>
 
-      <form id="cf-cnc-quote-form" className="jotform-form" onSubmit={handleSubmit}>
+      <form id="cf-cnc-quote-form" className="jotform-form" onSubmit={handleSubmit} ref={formRef}>
         <div className="cnc-form-row2">
           <div>
             <label htmlFor="cnc-fn">First name</label>
@@ -154,6 +182,15 @@ export function CncQuoteForm() {
         <button type="submit" className="cnc-form-submit" disabled={submitting || sent}>
           {sent ? "Sent ✓ — we'll be in touch" : submitting ? "Sending…" : "Send RFQ ›"}
         </button>
+
+        {failed && (
+          <FormSendError
+            onRetry={() => void send(formRef.current)}
+            retrying={submitting}
+            mailtoHref={failed.mailto}
+            hasFiles={failed.hasFiles}
+          />
+        )}
 
         <div className="cnc-form-trust">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

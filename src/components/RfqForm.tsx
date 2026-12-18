@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useState, type ChangeEvent, type DragEvent } from "react";
 import { sendGTMEvent } from "@next/third-parties/google";
 
+import { FormSendError } from "@/components/FormSendError";
+import { buildFallbackMailto, sendToJotform } from "@/lib/formSubmit";
 import { LAST_PAGE_KEY, labelForSourcePath } from "@/lib/sourcePage";
 
 /**
@@ -105,6 +107,7 @@ export function RfqForm() {
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<{ ref: string } | null>(null);
+  const [sendFailed, setSendFailed] = useState(false);
 
   const emailValid = EMAIL_RE.test(email.trim());
   const reqFilled = !!(first.trim() && last.trim() && company.trim() && emailValid);
@@ -231,22 +234,17 @@ export function RfqForm() {
     // Honeypot — leave blank.
     fd.append("website", "");
 
-    try {
-      // no-cors: response is opaque (Jotform doesn't return CORS headers for
-      // this endpoint), but the POST is accepted. Same trade-off as the
-      // hidden-iframe pattern QuoteModal.tsx uses — we can't read success,
-      // we just show the confirmation optimistically.
-      await fetch(JOTFORM_SUBMIT_URL, {
-        method: "POST",
-        body: fd,
-        mode: "no-cors",
-      });
-    } catch (err) {
-      // Network failure (offline, blocked, etc.) — surface to console for
-      // debugging but still show the confirmation; otherwise the customer
-      // gets a dead-end with no instruction. The phone CTA on the confirm
-      // card is the fallback path.
-      console.error("RFQ submission to Jotform failed:", err);
+    // The response is opaque (no-cors), so "ok" means the request left the
+    // browser; a block, an offline connection, or a timeout comes back false.
+    // On failure keep everything the visitor typed and show the retry /
+    // email / call panel instead of a confirmation.
+    setSendFailed(false);
+    const ok = await sendToJotform(JOTFORM_SUBMIT_URL, fd);
+    if (!ok) {
+      setSendFailed(true);
+      setSubmitting(false);
+      sendGTMEvent({ event: "form_send_failed", form_name: "rfq" });
+      return;
     }
 
     setSubmitted({ ref: refCode() });
@@ -605,6 +603,29 @@ export function RfqForm() {
                 {!submitting && <span aria-hidden="true">→</span>}
               </button>
             </div>
+            {sendFailed && (
+              <FormSendError
+                onRetry={() => void submit()}
+                retrying={submitting}
+                hasFiles={files.length > 0}
+                mailtoHref={buildFallbackMailto(
+                  `Quote request – ${company.trim() || `${first.trim()} ${last.trim()}`.trim()}`,
+                  [
+                    ["Name", `${first.trim()} ${last.trim()}`],
+                    ["Company", company],
+                    ["Email", email],
+                    ["Phone", phone],
+                    ["Request", rfq],
+                    ["Categories", Array.from(cats).join(", ")],
+                    ["Details", specBits.join(" · ")],
+                    ["Certifications", Array.from(certs).join(", ")],
+                  ],
+                  files.length > 0
+                    ? `Attachments: ${files.map((f) => f.name).join(", ")} (attached separately)`
+                    : undefined,
+                )}
+              />
+            )}
           </form>
 
           {/* ── LIVE PANEL ───────────────────────────────── */}

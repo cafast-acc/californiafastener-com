@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { sendGTMEvent } from "@next/third-parties/google";
+
+import { FormSendError } from "@/components/FormSendError";
+import { buildFallbackMailto, sendToJotform } from "@/lib/formSubmit";
 import {
   buildSku,
   FINISH_AVAIL,
@@ -44,6 +47,9 @@ export function HolloBoltSelector({ titleAs = "h2" }: { titleAs?: "h1" | "h2" } 
   const [toast, setToast] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Pre-filled fallback email, set when the quote request never left the browser.
+  const [failedMailto, setFailedMailto] = useState<string | null>(null);
+  const quoteFormRef = useRef<HTMLFormElement>(null);
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null);
 
   const totalGrip = outer + inner;
@@ -113,9 +119,11 @@ export function HolloBoltSelector({ titleAs = "h2" }: { titleAs?: "h1" | "h2" } 
 
   async function submitQuote(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submitting || submitted || cart.length === 0) return;
+    await sendQuote(e.currentTarget);
+  }
 
-    const form = e.currentTarget;
+  async function sendQuote(form: HTMLFormElement | null) {
+    if (!form || submitting || submitted || cart.length === 0) return;
     const get = (id: string) =>
       form.querySelector<HTMLInputElement>(`#${id}`)?.value.trim() ?? "";
     const firstName = get("hbs-f-first");
@@ -156,15 +164,26 @@ export function HolloBoltSelector({ titleAs = "h2" }: { titleAs?: "h1" | "h2" } 
     fd.append("website", "");
 
     setSubmitting(true);
-    try {
-      // no-cors: the response is opaque (Jotform's submit endpoint sends no CORS
-      // headers) but the POST is accepted. Same trade-off RfqForm.tsx makes — we
-      // confirm optimistically.
-      await fetch(QUOTE_SUBMIT_URL, { method: "POST", body: fd, mode: "no-cors" });
-    } catch (err) {
-      console.error("Hollo-Bolt quote submission to Jotform failed:", err);
-    }
+    setFailedMailto(null);
+    // Opaque no-cors response: false means blocked, offline, or timed out.
+    // Keep the cart and typed details; show retry / email / call.
+    const ok = await sendToJotform(QUOTE_SUBMIT_URL, fd);
     setSubmitting(false);
+    if (!ok) {
+      setFailedMailto(
+        buildFallbackMailto(`Hollo-Bolt quote request – ${company}`, [
+          ["Name", `${firstName} ${lastName}`],
+          ["Company", company],
+          ["Email", email],
+          ["Phone", phone],
+          ["Project", project],
+          ["Items", "\n" + itemLines],
+          ["Notes", notes],
+        ]),
+      );
+      sendGTMEvent({ event: "form_send_failed", form_name: "hollo_bolt_quote" });
+      return;
+    }
     setSubmitted(true);
     sendGTMEvent({ event: "form_submit", form_name: "hollo_bolt_quote" });
     flashToast("Quote request received — we'll be in touch.");
@@ -481,7 +500,12 @@ export function HolloBoltSelector({ titleAs = "h2" }: { titleAs?: "h1" | "h2" } 
                   </div>
                 ))}
               </div>
-              <form id="cf-hollobolt-quote-form" className="hbs-quote-form jotform-form" onSubmit={submitQuote}>
+              <form
+                id="cf-hollobolt-quote-form"
+                className="hbs-quote-form jotform-form"
+                onSubmit={submitQuote}
+                ref={quoteFormRef}
+              >
                 <div className="hbs-field">
                   <label htmlFor="hbs-f-first">First name</label>
                   <input id="hbs-f-first" type="text" className="hbs-input" required />
@@ -520,6 +544,15 @@ export function HolloBoltSelector({ titleAs = "h2" }: { titleAs?: "h1" | "h2" } 
                       ? "Sending…"
                       : "Request Quote"}
                 </button>
+                {failedMailto && (
+                  <div className="hbs-field full">
+                    <FormSendError
+                      onRetry={() => void sendQuote(quoteFormRef.current)}
+                      retrying={submitting}
+                      mailtoHref={failedMailto}
+                    />
+                  </div>
+                )}
               </form>
             </>
           )}

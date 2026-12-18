@@ -4,10 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { sendGTMEvent } from "@next/third-parties/google";
 import type { SelectionState } from "@/lib/specBuilder/scoring";
 import { titleCase } from "@/lib/specBuilder/scoring";
+import { FormSendError } from "@/components/FormSendError";
+import { buildFallbackMailto, sendToJotform } from "@/lib/formSubmit";
+
+const SB_JOTFORM_ID = "260995842557069";
+const SB_SUBMIT_URL = `https://submit.jotform.com/submit/${SB_JOTFORM_ID}`;
 
 /**
- * Spec Builder quote modal. Posts to Jotform 260995842557069 via a hidden
- * iframe; the iframe's onLoad fires the thank-you screen. Hidden fields
+ * Spec Builder quote modal. Posts the form's fields to Jotform 260995842557069
+ * with fetch (the same send path as the site's other lead forms), so a request
+ * that's blocked, offline, or times out shows the retry / email / call panel
+ * instead of a thank-you. It used to post through a hidden iframe whose onLoad
+ * fired the thank-you even when nothing arrived. Hidden fields
  * carry the user's spec context (q7..q12) so estimators see what was
  * recommended without needing the user to retype it.
  *
@@ -44,8 +52,9 @@ export function QuoteModal({
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, boolean>>({});
+  // Pre-filled fallback email, set when the request never left the browser.
+  const [failedMailto, setFailedMailto] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Reset state when reopened
   useEffect(() => {
@@ -53,6 +62,7 @@ export function QuoteModal({
       setSent(false);
       setSubmitting(false);
       setErrors({});
+      setFailedMailto(null);
       // Focus name field after the open animation
       const t = setTimeout(() => {
         document.getElementById("input_16")?.focus();
@@ -98,7 +108,12 @@ export function QuoteModal({
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    const form = e.currentTarget;
+    e.preventDefault();
+    void send(e.currentTarget);
+  };
+
+  async function send(form: HTMLFormElement | null) {
+    if (!form || submitting) return;
     const required = ["input_16", "input_3", "input_4", "input_5_full"];
     const newErrors: Record<string, boolean> = {};
     required.forEach((id) => {
@@ -106,7 +121,6 @@ export function QuoteModal({
       if (f && !f.value.trim()) newErrors[id] = true;
     });
     if (Object.keys(newErrors).length > 0) {
-      e.preventDefault();
       setErrors(newErrors);
       return;
     }
@@ -114,8 +128,33 @@ export function QuoteModal({
     const submitDate = form.querySelector<HTMLInputElement>("#submitDate");
     if (submitDate) submitDate.value = new Date().toISOString();
     setSubmitting(true);
-    // Iframe target handles the post; we await its onLoad below.
-  };
+    setFailedMailto(null);
+
+    // Same fields the old iframe post sent: every named input in the form.
+    const ok = await sendToJotform(SB_SUBMIT_URL, new FormData(form));
+    setSubmitting(false);
+    if (!ok) {
+      const val = (id: string) => form.querySelector<HTMLInputElement>(`#${id}`)?.value ?? "";
+      setFailedMailto(
+        buildFallbackMailto(`Spec Builder quote request – ${val("input_4") || val("input_16")}`, [
+          ["Name", val("input_16")],
+          ["Company", val("input_4")],
+          ["Email", val("input_3")],
+          ["Phone", val("input_5_full")],
+          ["Notes", val("input_6")],
+          ["Spec", [val("input_7"), val("input_8")].filter(Boolean).join(" ")],
+          ["Application", val("input_9")],
+          ["Environment", val("input_10")],
+          ["Strength", val("input_11")],
+          ["Constraints", val("input_12")],
+        ]),
+      );
+      sendGTMEvent({ event: "form_send_failed", form_name: "spec_builder_quote" });
+      return;
+    }
+    setSent(true);
+    sendGTMEvent({ event: "form_submit", form_name: "spec_builder_quote" });
+  }
 
   if (!open) return null;
 
@@ -164,13 +203,12 @@ export function QuoteModal({
             <form
               ref={formRef}
               className="jotform-form"
-              action="https://submit.jotform.com/submit/260995842557069"
+              action={SB_SUBMIT_URL}
               method="post"
               name="form_260995842557069"
               id="260995842557069"
               acceptCharset="utf-8"
               autoComplete="on"
-              target="sb-jf-frame"
               onSubmit={handleSubmit}
             >
               <input type="hidden" name="formID" value="260995842557069" />
@@ -336,6 +374,15 @@ export function QuoteModal({
                     </div>
                   </div>
                 </li>
+                {failedMailto && (
+                  <li className="form-line">
+                    <FormSendError
+                      onRetry={() => void send(formRef.current)}
+                      retrying={submitting}
+                      mailtoHref={failedMailto}
+                    />
+                  </li>
+                )}
                 <li style={{ display: "none" }}>
                   Should be Empty: <input type="text" name="website" defaultValue="" />
                 </li>
@@ -376,22 +423,6 @@ export function QuoteModal({
             </button>
           </div>
         )}
-
-        {/* Hidden iframe for Jotform submission target */}
-        <iframe
-          ref={iframeRef}
-          name="sb-jf-frame"
-          id="sb-jf-frame"
-          title="Spec Builder submission target"
-          style={{ display: "none", width: 0, height: 0, border: "none" }}
-          onLoad={() => {
-            if (submitting) {
-              setSubmitting(false);
-              setSent(true);
-              sendGTMEvent({ event: "form_submit", form_name: "spec_builder_quote" });
-            }
-          }}
-        />
       </div>
     </div>
   );

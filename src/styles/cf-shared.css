@@ -835,3 +835,65 @@ body.cf-no-scroll { overflow: hidden; }
   transition: color 0.15s;
 }
 .cf-footer-linkbtn:hover { color: var(--ink); }
+
+/* ── Form "didn't go through" panel (FormSendError.tsx) ─────────────
+   Shown when a lead form's request never reached Jotform. Self-contained
+   so it reads the same inside every form (quote page, product pages,
+   CNC, Hollo-Bolt selector, spec builder modal). */
+.cf-send-error {
+  margin: 16px 0;
+  padding: 18px 20px;
+  border: 1px solid #e3b4ad;
+  border-left: 4px solid #c0392b;
+  border-radius: var(--cf-radius-md);
+  background: #fdf3f1;
+  color: var(--cf-ink);
+  text-align: left;
+  font-family: var(--cf-font-text);
+}
+.cf-send-error-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #9e2b1f;
+}
+.cf-send-error-body {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cf-ink-soft);
+}
+.cf-send-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.cf-send-error-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--cf-ink);
+  border-radius: var(--cf-radius-pill);
+  background: var(--cf-ink);
+  color: var(--cf-white);
+  font: 500 14px/1 var(--cf-font-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.cf-send-error-btn:disabled { opacity: 0.6; cursor: default; }
+.cf-send-error-btn--ghost { background: transparent; color: var(--cf-ink); }
+.cf-send-error-call {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--cf-blue-dark);
+  text-decoration: none;
+}
+.cf-send-error-call:hover { text-decoration: underline; }
+.cf-send-error-fine {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--cf-mid);
+}

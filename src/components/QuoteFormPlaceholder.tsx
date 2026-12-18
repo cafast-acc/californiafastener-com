@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { sendGTMEvent } from "@next/third-parties/google";
 
+import { FormSendError } from "@/components/FormSendError";
+import { buildFallbackMailto, sendToJotform } from "@/lib/formSubmit";
 import { labelForSourcePath } from "@/lib/sourcePage";
 
 /**
@@ -40,6 +42,7 @@ export function QuoteFormPlaceholder({ textareaLabel, textareaPlaceholder }: Pro
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
 
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -54,6 +57,10 @@ export function QuoteFormPlaceholder({ textareaLabel, textareaPlaceholder }: Pro
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    await send();
+  }
+
+  async function send() {
     if (!ready) {
       setShowErrors(true);
       return;
@@ -80,16 +87,17 @@ export function QuoteFormPlaceholder({ textareaLabel, textareaPlaceholder }: Pro
     // Honeypot — leave blank.
     fd.append("website", "");
 
-    try {
-      // no-cors: Jotform's submit endpoint doesn't return CORS headers, so the
-      // response is opaque. The POST is still accepted; we confirm optimistically.
-      await fetch(JOTFORM_SUBMIT_URL, { method: "POST", body: fd, mode: "no-cors" });
-    } catch (err) {
-      // Network failure (offline, blocked). Surface for debugging; still confirm
-      // so the customer isn't left stuck — they can also call the number shown.
-      console.error("Product-page quote submission to Jotform failed:", err);
-    }
+    // Opaque no-cors response: false means the request never left the browser
+    // (blocked, offline, timed out). Keep the typed details and offer retry /
+    // email / call instead of a confirmation.
+    setSendFailed(false);
+    const ok = await sendToJotform(JOTFORM_SUBMIT_URL, fd);
     setSubmitting(false);
+    if (!ok) {
+      setSendFailed(true);
+      sendGTMEvent({ event: "form_send_failed", form_name: "product_quote" });
+      return;
+    }
     setSent(true);
     sendGTMEvent({ event: "form_submit", form_name: "product_quote" });
   }
@@ -194,6 +202,23 @@ export function QuoteFormPlaceholder({ textareaLabel, textareaPlaceholder }: Pro
         <p style={{ color: "#c0392b", fontSize: 13, marginTop: 12 }}>
           Please add your first and last name, company, a valid email, and a short description.
         </p>
+      )}
+      {sendFailed && (
+        <FormSendError
+          onRetry={() => void send()}
+          retrying={submitting}
+          mailtoHref={buildFallbackMailto(
+            `Quote request – ${company.trim() || `${first.trim()} ${last.trim()}`.trim()}`,
+            [
+              ["Name", `${first.trim()} ${last.trim()}`],
+              ["Company", company],
+              ["Email", email],
+              ["Phone", phone],
+              ["Request", message],
+              ["Page", sourcePageLabel()],
+            ],
+          )}
+        />
       )}
     </form>
   );
