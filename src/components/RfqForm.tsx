@@ -75,7 +75,9 @@ function refCode(): string {
   for (let i = 0; i < 5; i++) {
     s += alphabet[Math.floor(Math.random() * alphabet.length)];
   }
-  return `CF-2026-${s}`;
+  // Year from the visitor's calendar at the moment they submit, so the
+  // reference rolls over to CF-2027-… on Jan 1 with no code change.
+  return `CF-${new Date().getFullYear()}-${s}`;
 }
 
 export function RfqForm() {
