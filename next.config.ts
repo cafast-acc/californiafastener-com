@@ -26,7 +26,32 @@ const nextConfig: NextConfig = {
     // 1 day fresh + 30 days stale-while-revalidate: subsequent navigations
     // within a day skip the network entirely; within 30 days the browser
     // serves stale instantly while a background fetch updates the cache.
+    //
+    // Security headers on every response. Each one leaves the site behaving
+    // exactly as before:
+    // - frame-ancestors / X-Frame-Options: only this site may show its pages
+    //   in a frame (blocks clickjacking). Nothing else frames the site; the
+    //   Sanity Studio config has no Presentation tool. The Google map is the
+    //   reverse (the site framing Google) and isn't affected.
+    // - X-Content-Type-Options: browsers trust the declared file type rather
+    //   than guessing it.
+    // - Referrer-Policy: strict-origin-when-cross-origin is the browser
+    //   default, made explicit, so analytics and Jotform see what they did.
+    // - Permissions-Policy: the site never uses camera, microphone or
+    //   location, so no script on it may ask for them.
+    // No full Content-Security-Policy yet: a script allowlist could silently
+    // break GTM, WhatConverts, Jotform or the Studio and needs its own testing.
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
       {
         source: "/assets/:path*",
         headers: [
