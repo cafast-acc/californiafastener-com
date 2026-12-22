@@ -6,6 +6,7 @@ import { CfNav } from "@/components/CfNav";
 import { CfFooter } from "@/components/CfFooter";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/products" },
   title: "Industrial Fasteners & CNC Machining",
   description:
     "Browse every fastener family California Fastener stocks and makes — anchor bolts, structural, stud bolts, stainless, silicon bronze, Lindapter Hollo-Bolt, U-bolts, and in-house CNC machining. Eight families, 24-hour quotes.",

@@ -9,6 +9,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/structural-fasteners" },
   title: "Structural Fasteners — A325, A490 TC",
   description: SEO_DESCRIPTIONS["/structural-fasteners"],
 };

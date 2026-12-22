@@ -10,6 +10,7 @@ import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 import { INDUSTRIES } from "@/lib/industries/data";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/stainless-steel-fasteners" },
   title: "Stainless Steel — 304, 316, 17-4 PH",
   description: SEO_DESCRIPTIONS["/stainless-steel-fasteners"],
 };

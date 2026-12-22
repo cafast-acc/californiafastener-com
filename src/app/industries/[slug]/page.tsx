@@ -29,6 +29,7 @@ export async function generateMetadata({
   if (!ind) return { title: "Industry not found" };
   return {
     title: ind.metaTitle,
+    alternates: { canonical: `/industries/${slug}` },
     description:
       SEO_DESCRIPTIONS[`/industries/${slug}`] ??
       `${ind.navLabel} fasteners from California Fastener — industrial, structural, and custom fastener solutions engineered for the ${ind.navLabel.toLowerCase()} industry.`,

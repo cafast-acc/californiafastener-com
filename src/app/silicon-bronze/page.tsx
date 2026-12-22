@@ -9,6 +9,7 @@ import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 import Image from "next/image";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/silicon-bronze" },
   title: "Silicon Bronze — Marine & Electrical",
   description: SEO_DESCRIPTIONS["/silicon-bronze"],
 };

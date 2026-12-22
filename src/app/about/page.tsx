@@ -7,6 +7,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { ConsentMap } from "@/components/ConsentMap";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description:
     "California Fastener is a family-owned California fastener and industrial supply company — anchor bolts, structural and industrial fasteners, CNC machined parts, and the everyday hardware your projects run on.",

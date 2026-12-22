@@ -55,6 +55,7 @@ export async function generateMetadata({
   const seoTitle = SEO_TITLES[`/spec-library/${slug}`];
   return {
     title: seoTitle ? { absolute: seoTitle } : (parsed?.h1 ?? spec.code),
+    alternates: { canonical: `/spec-library/${slug}` },
     description: SEO_DESCRIPTIONS[`/spec-library/${slug}`] ?? spec.note,
   };
 }

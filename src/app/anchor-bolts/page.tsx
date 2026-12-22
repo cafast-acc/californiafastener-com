@@ -7,6 +7,7 @@ import { CfNav } from "@/components/CfNav";
 import { CfFooter } from "@/components/CfFooter";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/anchor-bolts" },
   title: { absolute: "Anchor Bolts — J, L, Swedge & Custom · California Fastener" },
   description: SEO_DESCRIPTIONS["/anchor-bolts"],
 };

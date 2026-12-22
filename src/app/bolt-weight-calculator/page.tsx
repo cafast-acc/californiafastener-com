@@ -6,6 +6,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { BoltWeightCalculator } from "@/components/BoltWeightCalculator";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/bolt-weight-calculator" },
   title: "Bolt Weight Calculator",
   description: SEO_DESCRIPTIONS["/bolt-weight-calculator"],
 };

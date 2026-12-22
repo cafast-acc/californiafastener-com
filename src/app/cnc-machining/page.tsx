@@ -7,6 +7,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { CncQuoteForm } from "@/components/CncQuoteForm";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cnc-machining" },
   title: "Custom CNC Machining — 24-Hour Quote",
   description: SEO_DESCRIPTIONS["/cnc-machining"],
 };

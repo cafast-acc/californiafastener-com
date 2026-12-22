@@ -10,6 +10,7 @@ import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 import { HolloBoltSelectorTrigger } from "@/components/HolloBoltSelectorModal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/hollo-bolt" },
   title: { absolute: "Hollo-Bolt — Hollow Section Anchors · California Fastener" },
   description: SEO_DESCRIPTIONS["/hollo-bolt"],
 };

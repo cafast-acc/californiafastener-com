@@ -9,6 +9,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { QuoteFormPlaceholder } from "@/components/QuoteFormPlaceholder";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/stud-bolts-threaded-rod" },
   title: { absolute: "Stud Bolts — B7, B8, B16 & All-Thread Rod · CA Fastener" },
   description: SEO_DESCRIPTIONS["/stud-bolts-threaded-rod"],
 };

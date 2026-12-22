@@ -8,6 +8,7 @@ import { CfFooter } from "@/components/CfFooter";
 import { HolloBoltSelectorTrigger } from "@/components/HolloBoltSelectorModal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: { absolute: "California Fastener — Anchor Bolts, Stud Bolts & Structural" },
   description: SEO_DESCRIPTIONS["/"],
 };

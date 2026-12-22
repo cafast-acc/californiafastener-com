@@ -4,6 +4,7 @@ import { CfNav } from "@/components/CfNav";
 import { CfFooter } from "@/components/CfFooter";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description:
     "How California Fastener collects and uses the contact information you share through our quote and contact forms. We use it only to respond to your inquiry — we don't sell data.",
