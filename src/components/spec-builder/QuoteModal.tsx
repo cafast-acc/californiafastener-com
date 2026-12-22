@@ -130,8 +130,13 @@ export function QuoteModal({
     setSubmitting(true);
     setFailedMailto(null);
 
-    // Same fields the old iframe post sent: every named input in the form.
-    const ok = await sendToJotform(SB_SUBMIT_URL, new FormData(form));
+    // Same fields and the same encoding the old iframe post sent: every named
+    // input in the form, URL-encoded as a plain HTML form post would be.
+    const body = new URLSearchParams();
+    new FormData(form).forEach((v, k) => {
+      if (typeof v === "string") body.append(k, v);
+    });
+    const ok = await sendToJotform(SB_SUBMIT_URL, body);
     setSubmitting(false);
     if (!ok) {
       const val = (id: string) => form.querySelector<HTMLInputElement>(`#${id}`)?.value ?? "";

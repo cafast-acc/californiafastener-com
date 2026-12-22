@@ -17,16 +17,38 @@ export const SALES_EMAIL = "info@californiafastener.com";
 export const SALES_PHONE_DISPLAY = "707.741.3277";
 export const SALES_PHONE_HREF = "tel:+18885817077";
 
-const DEFAULT_TIMEOUT_MS = 20_000;
+// How long to wait before treating a silent request as failed. A plain form
+// gets 30s; attachments add 10s per MB (about a 1 Mbps upload, a weak phone
+// signal) so a large drawing still uploading is never reported as failed,
+// which would also invite a duplicate retry. Capped at 10 minutes.
+const BASE_TIMEOUT_MS = 30_000;
+const PER_MB_MS = 10_000;
+const MAX_TIMEOUT_MS = 600_000;
+
+function attachmentBytes(body: BodyInit): number {
+  if (typeof FormData === "undefined" || !(body instanceof FormData)) return 0;
+  let total = 0;
+  body.forEach((v) => {
+    if (typeof v !== "string") total += v.size;
+  });
+  return total;
+}
+
+export function timeoutFor(body: BodyInit): number {
+  const mb = attachmentBytes(body) / (1024 * 1024);
+  return Math.min(MAX_TIMEOUT_MS, BASE_TIMEOUT_MS + Math.ceil(mb) * PER_MB_MS);
+}
 
 export async function sendToJotform(
   url: string,
-  body: FormData,
-  timeoutMs: number = DEFAULT_TIMEOUT_MS,
+  body: BodyInit,
+  timeoutMs: number = timeoutFor(body),
 ): Promise<boolean> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    // Keep the default redirect: "follow". Browsers refuse a no-cors request
+    // with redirect: "manual" outright, so every send would fail.
     await fetch(url, { method: "POST", body, mode: "no-cors", signal: controller.signal });
     return true;
   } catch (err) {
